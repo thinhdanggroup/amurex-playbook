@@ -1,3 +1,33 @@
+# Docker and environment files
+.env
+.env.local
+.env.production
+
+# Docker volumes
+/volumes/
+
+# Logs
+/logs/
+*.log
+
+# Backup files
+*.backup
+*.bak
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Temporary files
+/tmp/
+*.tmp
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]

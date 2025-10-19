@@ -1,0 +1,148 @@
+version: '3.8'
+
+services:
+  # Redis service for caching
+  # Amurex Backend Service
+  amurex-backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: amurex-backend
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      # Redis Configuration
+      - REDIS_USERNAME=${REDIS_USERNAME}
+      - REDIS_URL=${REDIS_URL}
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+      - REDIS_PORT=${REDIS_PORT}
+      
+      # Supabase Configuration
+      - SUPABASE_URL=${SUPABASE_URL}
+      - SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY}
+      - SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_SERVICE_ROLE_KEY}
+      
+      # Email Configuration
+      - RESEND_API_KEY=${RESEND_API_KEY}
+      - RESEND_NOREPLY=${RESEND_NOREPLY}
+      - RESEND_FOUNDERS_EMAIL=${RESEND_FOUNDERS_EMAIL}
+      
+      # AI APIs (Optional if using CLIENT_MODE=LOCAL)
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - GROQ_API_KEY=${GROQ_API_KEY}
+      - MISTRAL_API_KEY=${MISTRAL_API_KEY}
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      
+      # Mode Selection
+      - CLIENT_MODE=${CLIENT_MODE:-ONLINE}
+      
+      # Ollama Configuration (for local mode)
+      - OLLAMA_ENDPOINT=${OLLAMA_ENDPOINT:-http://ollama:11434}
+      
+      # Application Configuration
+      - PORT=8080
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health_check"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    volumes:
+      - backend_logs:/app/logs
+
+  # Amurex Web Frontend Service
+  amurex-web:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+      args:
+        - NEXT_PUBLIC_SUPABASE_URL=${SUPABASE_URL}
+        - NEXT_PUBLIC_SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY}
+        - SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_SERVICE_ROLE_KEY}
+        - SUPABASE_URL=${SUPABASE_URL}
+        - OPENAI_API_KEY=${OPENAI_API_KEY}
+        - GROQ_API_KEY=${GROQ_API_KEY}
+        - MISTRAL_API_KEY=${MISTRAL_API_KEY}
+        - NOTION_CLIENT_SECRET=${NOTION_CLIENT_SECRET}
+        - NOTION_CLIENT_ID=${NOTION_CLIENT_ID}
+        - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
+        - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET}
+        - RESEND_API_KEY=${RESEND_API_KEY}
+        - BRAIN_API_KEY=${BRAIN_API_KEY}
+        - OMI_APP_ID=${OMI_APP_ID}
+        - OMI_API_KEY=${OMI_API_KEY}
+        - MODEL_NAME=${MODEL_NAME}
+        - DISABLE_SSL_VERIFY=${DISABLE_SSL_VERIFY}
+        - NODE_TLS_REJECT_UNAUTHORIZED=${NODE_TLS_REJECT_UNAUTHORIZED}
+    container_name: amurex-web
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      # Supabase Configuration
+      - NEXT_PUBLIC_SUPABASE_URL=${SUPABASE_URL}
+      - NEXT_PUBLIC_SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY}
+      - SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_SERVICE_ROLE_KEY}
+      - SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY}
+      - SUPABASE_URL=${SUPABASE_URL}
+      
+      # OpenAI Configuration
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      
+      # Base URLs
+      - NEXT_PUBLIC_BASE_URL=${NEXT_PUBLIC_BASE_URL:-http://localhost:8080}
+      - NEXT_PUBLIC_APP_URL=${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
+      
+      # Notion Configuration
+      - NOTION_CLIENT_SECRET=${NOTION_CLIENT_SECRET}
+      - NOTION_CLIENT_ID=${NOTION_CLIENT_ID}
+      - NOTION_AUTH_URL=${NOTION_AUTH_URL}
+      - NOTION_REDIRECT_URI=${NOTION_REDIRECT_URI}
+      
+      # Google Configuration
+      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
+      - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET}
+      - GOOGLE_REDIRECT_URI=${GOOGLE_REDIRECT_URI}
+      - GOOGLE_CALENDAR_REDIRECT_URI=${GOOGLE_CALENDAR_REDIRECT_URI}
+      
+      # AI Embeddings
+      - MIXEDBREAD_API_KEY=${MIXEDBREAD_API_KEY}
+      - MISTRAL_API_KEY=${MISTRAL_API_KEY}
+      - GROQ_API_KEY=${GROQ_API_KEY}
+      
+      # Email Configuration
+      - RESEND_API_KEY=${RESEND_API_KEY}
+      
+      # OMI Configuration
+      - OMI_APP_ID=${OMI_APP_ID}
+      - OMI_API_KEY=${OMI_API_KEY}
+      
+      # Model Configuration
+      - MODEL_NAME=${MODEL_NAME:-llama3.3}
+      
+      # SSL Configuration (Development Only)
+      - DISABLE_SSL_VERIFY=${DISABLE_SSL_VERIFY:-false}
+      - NODE_TLS_REJECT_UNAUTHORIZED=${NODE_TLS_REJECT_UNAUTHORIZED:-1}
+      
+      # Production Configuration
+      - NODE_ENV=production
+    depends_on:
+      amurex-backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000"]
+      interval: 30s
+      timeout: 10s
+      start_period: 30s
+      retries: 3
+
+
+volumes:
+  backend_logs:
+    driver: local
+  ollama_data:
+    driver: local
+
+networks:
+  default:
+    name: amurex-network

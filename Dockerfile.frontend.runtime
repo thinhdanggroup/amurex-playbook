@@ -1,0 +1,39 @@
+# Runtime build Dockerfile for Amurex Web Frontend
+# This builds the Next.js app at runtime when environment variables are available
+FROM node:18-alpine
+
+# Install git and curl
+RUN apk add --no-cache git curl
+
+# Set working directory
+WORKDIR /app
+
+# Clone the repository
+RUN git clone https://github.com/thepersonalaicompany/amurex-web.git .
+
+# Install dependencies
+RUN npm ci
+
+# Create non-root user for security
+RUN addgroup --system --gid 1001 nodejs
+RUN adduser --system --uid 1001 nextjs
+
+# Change ownership to nextjs user
+RUN chown -R nextjs:nodejs /app
+USER nextjs
+
+# Set environment variables
+ENV NODE_ENV=production
+ENV NEXT_TELEMETRY_DISABLED=1
+ENV PORT=3000
+ENV HOSTNAME="0.0.0.0"
+
+# Expose port
+EXPOSE 3000
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 \
+    CMD curl -f http://localhost:3000 || exit 1
+
+# Build and start the application at runtime
+CMD ["sh", "-c", "npm run build && npm start"]

@@ -1,0 +1,100 @@
+# Multi-stage build for Amurex Web (Next.js)
+FROM node:18-alpine as builder
+
+# Define build arguments for environment variables
+ARG NEXT_PUBLIC_SUPABASE_URL
+ARG NEXT_PUBLIC_SUPABASE_ANON_KEY
+ARG SUPABASE_SERVICE_ROLE_KEY
+ARG SUPABASE_URL
+ARG OPENAI_API_KEY
+ARG GROQ_API_KEY
+ARG MISTRAL_API_KEY
+ARG NOTION_CLIENT_SECRET
+ARG NOTION_CLIENT_ID
+ARG GOOGLE_CLIENT_ID
+ARG GOOGLE_CLIENT_SECRET
+ARG RESEND_API_KEY
+ARG BRAIN_API_KEY
+ARG OMI_APP_ID
+ARG OMI_API_KEY
+ARG MODEL_NAME
+ARG DISABLE_SSL_VERIFY
+ARG NODE_TLS_REJECT_UNAUTHORIZED
+
+# Install git
+RUN apk add --no-cache git
+
+# Set working directory
+WORKDIR /app
+
+# Clone the repository
+RUN git clone https://github.com/thepersonalaicompany/amurex-web.git .
+
+# Install dependencies
+RUN npm ci
+
+# Set environment variables for build
+ENV NEXT_PUBLIC_SUPABASE_URL=$NEXT_PUBLIC_SUPABASE_URL
+ENV NEXT_PUBLIC_SUPABASE_ANON_KEY=$NEXT_PUBLIC_SUPABASE_ANON_KEY
+ENV SUPABASE_SERVICE_ROLE_KEY=$SUPABASE_SERVICE_ROLE_KEY
+ENV SUPABASE_URL=$SUPABASE_URL
+ENV OPENAI_API_KEY=$OPENAI_API_KEY
+ENV GROQ_API_KEY=$GROQ_API_KEY
+ENV MISTRAL_API_KEY=$MISTRAL_API_KEY
+ENV NOTION_CLIENT_SECRET=$NOTION_CLIENT_SECRET
+ENV NOTION_CLIENT_ID=$NOTION_CLIENT_ID
+ENV GOOGLE_CLIENT_ID=$GOOGLE_CLIENT_ID
+ENV GOOGLE_CLIENT_SECRET=$GOOGLE_CLIENT_SECRET
+ENV RESEND_API_KEY=$RESEND_API_KEY
+ENV BRAIN_API_KEY=$BRAIN_API_KEY
+ENV OMI_APP_ID=$OMI_APP_ID
+ENV OMI_API_KEY=$OMI_API_KEY
+ENV MODEL_NAME=$MODEL_NAME
+ENV DISABLE_SSL_VERIFY=$DISABLE_SSL_VERIFY
+ENV NODE_TLS_REJECT_UNAUTHORIZED=$NODE_TLS_REJECT_UNAUTHORIZED
+
+# Build the application
+RUN npm run build
+
+# Production stage
+FROM node:18-alpine as runner
+
+# Install curl for health checks
+RUN apk add --no-cache curl
+
+# Set working directory
+WORKDIR /app
+
+# Create non-root user for security
+RUN addgroup --system --gid 1001 nodejs
+RUN adduser --system --uid 1001 nextjs
+
+# Copy package files
+COPY --from=builder /app/package*.json ./
+
+# Install only production dependencies
+RUN npm ci --only=production && npm cache clean --force
+
+# Copy built application from builder stage
+COPY --from=builder /app/public ./public
+COPY --from=builder /app/.next ./.next
+
+# Change ownership to nextjs user
+RUN chown -R nextjs:nodejs /app
+USER nextjs
+
+# Set environment variables
+ENV NODE_ENV=production
+ENV NEXT_TELEMETRY_DISABLED=1
+ENV PORT=3000
+ENV HOSTNAME="0.0.0.0"
+
+# Expose port
+EXPOSE 3000
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
+    CMD curl -f http://localhost:3000 || exit 1
+
+# Command to run the application
+CMD ["npm", "start"]

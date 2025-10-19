@@ -1,0 +1,76 @@
+version: '3.8'
+
+# Development overrides for amurex-playbook
+# Use with: docker compose -f docker-compose.yml -f docker-compose.override.yml up
+
+services:
+  amurex-backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    volumes:
+      # Mount source code for development (if you clone the repos locally)
+      # - ./amurex-backend:/app
+      - backend_logs:/app/logs
+    environment:
+      # Development specific environment variables
+      - NODE_ENV=development
+      - DEBUG=true
+    ports:
+      # Expose additional ports for debugging if needed
+      - "8080:8080"
+      - "9229:9229"  # Node.js debugging port
+    command: >
+      sh -c "python index.py"
+    # Remove healthcheck for faster development cycles
+    healthcheck:
+      disable: true
+
+  amurex-web:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend.dev
+    volumes:
+      # Mount source code for development (if you clone the repos locally)
+      # - ./amurex-web:/app
+      # - /app/node_modules  # Exclude node_modules
+      - web_logs:/app/.next
+    environment:
+      # Development specific environment variables
+      - NODE_ENV=development
+      - NEXT_TELEMETRY_DISABLED=1
+    ports:
+      - "3000:3000"
+    command: >
+      sh -c "npm run dev"
+    # Remove healthcheck for faster development cycles
+    healthcheck:
+      disable: true
+
+  # Optional: Add a development database for testing
+  postgres-dev:
+    image: postgres:15-alpine
+    container_name: amurex-postgres-dev
+    restart: unless-stopped
+    environment:
+      - POSTGRES_DB=amurex_dev
+      - POSTGRES_USER=amurex
+      - POSTGRES_PASSWORD=amurex_dev_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_dev_data:/var/lib/postgresql/data
+    profiles:
+      - dev-db
+
+  # Redis with development configuration
+  redis:
+    command: redis-server --appendonly yes --loglevel debug
+    ports:
+      - "6379:6379"
+
+volumes:
+  web_logs:
+    driver: local
+  postgres_dev_data:
+    driver: local

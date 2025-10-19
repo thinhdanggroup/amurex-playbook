@@ -1,0 +1,62 @@
+# Docker build context optimization
+# Exclude files and directories that are not needed in the Docker build context
+
+# Git
+.git/
+.gitignore
+
+# Environment files
+.env*
+!.env.example
+
+# Documentation
+README.md
+*.md
+
+# Docker files (only include the specific one being built)
+Dockerfile.*
+docker-compose*.yml
+!Dockerfile.backend
+!Dockerfile.frontend
+
+# Logs
+*.log
+logs/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Node modules (will be installed in container)
+node_modules/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Build artifacts
+dist/
+build/
+.next/
+
+# Temporary files
+tmp/
+*.tmp
+*.temp
+
+# Cache
+.cache/
+
+# Coverage reports
+coverage/
+*.coverage
+
+# Dependencies
+vendor/
