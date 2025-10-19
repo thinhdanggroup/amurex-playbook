@@ -55,6 +55,17 @@ services:
       # Ollama Configuration (for local mode)
       - OLLAMA_ENDPOINT=${OLLAMA_ENDPOINT:-http://ollama:11434}
       
+      # SSL Configuration (Development Only)
+      - SSL_VERIFY=${SSL_VERIFY:-false}
+      - PYTHONHTTPSVERIFY=${PYTHONHTTPSVERIFY:-0}
+      - CURL_CA_BUNDLE=""
+      - REQUESTS_CA_BUNDLE=""
+      
+      # Timezone Configuration
+      - TZ=UTC
+      - USE_UTC_TIMESTAMPS=${USE_UTC_TIMESTAMPS:-true}
+      - TIMESTAMP_FORMAT=${TIMESTAMP_FORMAT:-iso}
+      
       # Application Configuration
       - PORT=8080
     depends_on:
@@ -110,6 +121,9 @@ services:
       # Base URLs
       - NEXT_PUBLIC_BASE_URL=${NEXT_PUBLIC_BASE_URL:-http://localhost:8080}
       - NEXT_PUBLIC_APP_URL=${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
+      
+      # CORS Configuration
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-http://localhost:3000,https://app.amurex.ai,https://meet.google.com}
       
       # Notion Configuration
       - NOTION_CLIENT_SECRET=${NOTION_CLIENT_SECRET}

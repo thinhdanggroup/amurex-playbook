@@ -40,6 +40,21 @@ services:
       # Ollama Configuration (for local mode)
       - OLLAMA_ENDPOINT=${OLLAMA_ENDPOINT:-http://ollama:11434}
       
+      # WebSocket Configuration
+      - WS_ENABLED=${WS_ENABLED:-true}
+      - WS_PORT=${WS_PORT:-8080}
+      
+      # SSL Configuration (Development Only)
+      - SSL_VERIFY=${SSL_VERIFY:-false}
+      - PYTHONHTTPSVERIFY=${PYTHONHTTPSVERIFY:-0}
+      - CURL_CA_BUNDLE=""
+      - REQUESTS_CA_BUNDLE=""
+      
+      # Timezone Configuration
+      - TZ=UTC
+      - USE_UTC_TIMESTAMPS=${USE_UTC_TIMESTAMPS:-true}
+      - TIMESTAMP_FORMAT=${TIMESTAMP_FORMAT:-iso}
+      
       # Application Configuration
       - PORT=8080
     healthcheck:
@@ -54,7 +69,7 @@ services:
   amurex-web:
     build:
       context: .
-      dockerfile: Dockerfile.frontend
+      dockerfile: Dockerfile.frontend.dev
       args:
         - NEXT_PUBLIC_SUPABASE_URL=${SUPABASE_URL}
         - NEXT_PUBLIC_SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY}
@@ -74,6 +89,8 @@ services:
         - MODEL_NAME=${MODEL_NAME}
         - DISABLE_SSL_VERIFY=${DISABLE_SSL_VERIFY}
         - NODE_TLS_REJECT_UNAUTHORIZED=${NODE_TLS_REJECT_UNAUTHORIZED}
+        - WS_ENDPOINT=${WS_ENDPOINT}
+        - NEXT_PUBLIC_WS_ENDPOINT=${NEXT_PUBLIC_WS_ENDPOINT}
     container_name: amurex-web
     restart: unless-stopped
     ports:
@@ -92,6 +109,9 @@ services:
       # Base URLs
       - NEXT_PUBLIC_BASE_URL=${NEXT_PUBLIC_BASE_URL:-http://localhost:8080}
       - NEXT_PUBLIC_APP_URL=${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
+      
+      # CORS Configuration
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-http://localhost:3000,https://app.amurex.ai,https://meet.google.com,https://8bd4be059d4b.ngrok-free.app}
       
       # Notion Configuration
       - NOTION_CLIENT_SECRET=${NOTION_CLIENT_SECRET}
@@ -112,6 +132,13 @@ services:
       
       # Email Configuration
       - RESEND_API_KEY=${RESEND_API_KEY}
+      
+      # Brain API Configuration
+      - BRAIN_API_KEY=${BRAIN_API_KEY}
+      
+      # WebSocket Configuration
+      - WS_ENDPOINT=${WS_ENDPOINT:-wss://8bd4be059d4b.ngrok-free.app}
+      - NEXT_PUBLIC_WS_ENDPOINT=${NEXT_PUBLIC_WS_ENDPOINT:-wss://8bd4be059d4b.ngrok-free.app}
       
       # OMI Configuration
       - OMI_APP_ID=${OMI_APP_ID}

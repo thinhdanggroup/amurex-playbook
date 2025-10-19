@@ -25,12 +25,29 @@ This repository contains Docker Compose configurations to easily set up and run 
    - Frontend: http://localhost:3000
    - Backend: http://localhost:8080
 
-## SSL Certificate Issues
+## Common Issues
 
+### SSL Certificate Issues
 If you encounter SSL certificate errors like "self-signed certificate in certificate chain" when using brain.amurex.ai, see:
 
 - [SSL Setup Guide](SSL_SETUP_GUIDE.md) - Complete troubleshooting guide
 - [SSL Configuration](SSL_CONFIG.md) - Technical implementation details
+
+### CORS Issues
+If you encounter CORS errors like "Access-Control-Allow-Origin header contains multiple values", see:
+
+- [CORS Fix Guide](CORS_FIX_GUIDE.md) - Complete CORS configuration guide
+
+### WebSocket Issues
+If you encounter WebSocket connection failures or Next.js server binding errors, see:
+
+- [WebSocket Fix Guide](WEBSOCKET_FIX_GUIDE.md) - Complete WebSocket configuration guide
+
+### PostgreSQL Timestamp Issues
+If you encounter PostgreSQL timestamp format errors like "invalid input syntax for type timestamp", see:
+
+- [Timestamp Fix Guide](TIMESTAMP_FIX_GUIDE.md) - Complete timestamp formatting guide
+- [Timestamp Utility](timestamp_utils.py) - Ready-to-use timestamp conversion functions
 
 ## Database Setup
 
